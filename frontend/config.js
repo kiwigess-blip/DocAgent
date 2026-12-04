@@ -5,7 +5,7 @@
 //       via postMessage, ex. "https://mon-projet.example". Vide = déduit du referrer.
 // Ne jamais mettre ici la clé ou l'URL n8n, ni de "/api" à la fin de API.
 window.DOCAGENT = {
-  API: "http://localhost:8000",
+  API: "",
   parentOrigin: "",
   formats: ["docx", "pdf", "md", "json"]
 };
