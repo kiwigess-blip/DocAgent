@@ -3,47 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="DocAgent : assistant documentaire multi-agents. Analyse, correction, cohérence, structuration et export, avec validation humaine et protection des données personnelles.">
 <meta name="color-scheme" content="light dark">
-<title>DocAgent – assistant documentaire multi-agents</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233B4CCA'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="fx.css">
+<title>DocAgent – corriger, vérifier et structurer vos documents</title>
+<style>
+:root{--bg:#F1F3F8;--pn:#fff;--ink:#1A2236;--mu:#586177;--ln:#D3D9E6;--ac:#3340C9;--ai:#fff;--ad:#17613F;--ab:#DAF2E4;--rd:#A3231B;--rb:#FBE1DE;--wn:#7A4E00;--wb:#FFEFC8}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#0F1420;--pn:#171E2E;--ink:#E7EBF3;--mu:#9AA6BC;--ln:#2A3448;--ac:#8E9BFF;--ai:#0F1420;--ad:#7AE0A8;--ab:#173A29;--rd:#FF9A92;--rb:#43201E;--wn:#F5C86B;--wb:#3D2F10}}
+:root[data-t=dark]{--bg:#0F1420;--pn:#171E2E;--ink:#E7EBF3;--mu:#9AA6BC;--ln:#2A3448;--ac:#8E9BFF;--ai:#0F1420;--ad:#7AE0A8;--ab:#173A29;--rd:#FF9A92;--rb:#43201E;--wn:#F5C86B;--wb:#3D2F10}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--ln);background:var(--pn);padding:7px 12px;border-radius:8px;cursor:pointer;min-height:36px}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--ac);color:var(--ai);border-color:var(--ac);font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--ln);background:var(--pn)}
+h1{margin:0;font:700 22px Georgia,serif;letter-spacing:-.3px}.sp{flex:1}
+.st{font-size:13px;color:var(--mu)}.st i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mu);margin-right:6px}.st.ok i{background:var(--ad)}.st.ko i{background:var(--rd)}
+.wrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;padding:16px 18px;max-width:1400px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px}
+.box h2{margin:0 0 4px;font-size:15px}.mu{color:var(--mu);font-size:13px}
+#src{width:100%;min-height:130px;resize:vertical;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;font:14px/1.5 Georgia,serif}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tool{text-align:left;padding:9px 10px;display:flex;flex-direction:column;gap:2px}.tool b{font-size:14px}.tool span{font-size:12px;color:var(--mu)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.opts label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
+select,input[type=text]{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:7px;width:100%}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--ln);margin-bottom:12px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:none}.tabs button[aria-selected=true]{border-bottom-color:var(--ac);font-weight:600}
+.n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--ac);color:var(--ai);font-size:11px;text-align:center}.n:empty,.n[data-z]{display:none}
+.panel[hidden]{display:none}
+.dp{font:16px/1.7 Georgia,serif;margin:0 0 8px;padding:6px 10px;border-left:3px solid transparent;border-radius:4px;cursor:pointer}
+.dp:hover{background:var(--bg)}.dp.w{border-left-color:var(--wn)}.dp.f{outline:2px solid var(--ac)}.dp.fl{background:var(--ab)}.dp small{color:var(--mu);font:12px system-ui}
+.it{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--pn)}.it.dn{opacity:.6}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--wb);color:var(--wn);margin-right:6px}.pill.h{background:var(--rb);color:var(--rd)}.pill.g{background:var(--ab);color:var(--ad)}
+.dif{font:16px/1.6 Georgia,serif;margin:6px 0}ins{background:var(--ab);color:var(--ad);text-decoration:none;border-radius:3px}del{background:var(--rb);color:var(--rd);border-radius:3px}
+textarea.ed{width:100%;font:16px/1.6 Georgia,serif;background:var(--bg);border:1px solid var(--ac);border-radius:8px;padding:8px}
+.chat{max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.m{padding:8px 12px;border-radius:12px;max-width:90%;border:1px solid var(--ln);background:var(--pn)}.m.me{align-self:flex-end;background:var(--ac);color:var(--ai);border-color:var(--ac)}
+.m p{margin:0 0 6px}.m ul,.m ol{margin:4px 0;padding-left:20px}.m h3{font-size:15px;margin:6px 0 2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chips button{border-radius:99px;font-size:13px;padding:4px 10px;min-height:30px}.chips button[aria-pressed=true]{background:var(--ac);color:var(--ai)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}.stats div{border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.stats b{display:block;font-size:20px}
+#run{display:none;align-items:center;gap:10px;border:1px solid var(--ac);border-radius:10px;padding:10px;margin-bottom:14px}#run.on{display:flex}
+.sp2{width:16px;height:16px;border:3px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(1turn)}}
+#bn{display:none;background:var(--wb);color:var(--wn);padding:10px 18px;border-bottom:1px solid var(--ln)}#bn.on{display:block}
+#drop{position:fixed;inset:0;display:none;place-items:center;font:700 26px Georgia,serif;background:color-mix(in srgb,var(--bg) 85%,transparent);border:3px dashed var(--ac);z-index:9}#drop.on{display:grid}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;display:none;z-index:10;max-width:90vw}#toast.on{display:block}#toast.err{background:var(--rd);color:var(--ai)}
+footer{max-width:1400px;margin:auto;padding:0 18px 18px}
+@media(prefers-reduced-motion:reduce){.sp2{animation:none}}
+html.embed header,html.embed footer{display:none}
+</style>
 </head>
 <body>
-<a class="skip" href="#msg">Aller à la zone de message</a>
-<canvas id="bg" aria-hidden="true"></canvas>
-<div class="app">
- <header>
-  <div class="brand"><div class="orb" id="orb" aria-hidden="true"></div><div><h1>DocAgent</h1><span class="meta" id="mode" role="status">connexion…</span></div></div>
-  <div class="bar">
-   <label class="meta" id="pii-wrap"><input type="checkbox" id="pii" checked> Masquer e-mails, téléphones, IBAN</label>
-   <button id="newdoc" type="button" title="Commencer un nouveau document">Nouveau</button>
-   <button id="theme" type="button" aria-label="Changer de thème" title="Thème clair / sombre">◐</button>
-   <button id="tdoc" type="button" aria-expanded="false" aria-controls="docp">Document</button>
-  </div>
- </header>
+<div id="bn" role="alert"></div>
+<header>
+ <h1>DocAgent</h1><span class="st" id="st" role="status"><i></i><span>connexion…</span></span><span class="sp"></span>
+ <label class="mu"><input type="checkbox" id="pii" checked> Masquer e-mails, téléphones, IBAN</label>
+ <button id="new">Nouveau document</button><button id="th" aria-label="Changer de thème">◐</button>
+</header>
+<div class="wrap">
+ <aside>
+  <section class="box"><h2>1. Votre document</h2><div class="mu">Collez un texte ou déposez un fichier (PDF, DOCX, TXT, MD) n’importe où sur la page.</div>
+   <textarea id="src" placeholder="Collez votre texte ici…" aria-label="Texte du document"></textarea>
+   <div class="row"><button class="pri" id="load">Charger le texte</button><label class="btn"><button type="button" id="pick">Joindre un fichier</button><input id="file" type="file" accept=".txt,.md,.docx,.pdf" hidden></label><button id="demo">Exemple</button></div>
+   <div class="mu" id="info" style="margin-top:8px"></div></section>
+  <section class="box"><h2>2. Que voulez-vous faire ?</h2><div class="mu">Chaque outil lance l’agent sur le document chargé.</div>
+   <div class="tools" id="tools"></div>
+   <div class="opts">
+    <label>Ton souhaité<select id="tone"><option value="">Inchangé</option><option>formel et professionnel</option><option>simple et direct</option><option>chaleureux</option><option>technique et précis</option></select></label>
+    <label>Niveau d’intervention<select id="lvl"><option value="">Standard</option><option>Prudent : ne proposer que les corrections certaines.</option><option>Approfondi : proposer aussi les améliorations de style.</option></select></label>
+    <label>Résumé en<select id="sn"><option>3</option><option selected>5</option><option>8</option></select> points</label>
+    <label>Consigne en plus<input type="text" id="extra" placeholder="ex. : public débutant"></label>
+   </div><div class="row" id="focus"></div></section>
+ </aside>
  <main>
-  <section id="thread" aria-live="polite" aria-label="Conversation" tabindex="0"></section>
-  <aside class="card" id="docp" aria-label="Document vivant"><h2>Document vivant <span class="meta" id="count"></span></h2><div class="stats meta" id="stats"></div><div id="docv"></div></aside>
+  <div id="run"><span class="sp2"></span><span id="rl">Analyse en cours…</span><span class="mu" id="rt"></span></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" id="p-doc"></section><section class="panel" id="p-props" hidden></section><section class="panel" id="p-iss" hidden></section>
+  <section class="panel" id="p-syn" hidden></section><section class="panel" id="p-chat" hidden></section><section class="panel" id="p-exp" hidden></section>
  </main>
- <form id="composer" class="card">
-  <label class="btn">Joindre<input id="file" type="file" accept=".txt,.md,.docx,.pdf" class="sr"></label>
-  <label class="sr" for="msg">Message</label>
-  <textarea id="msg" rows="1" placeholder="Collez un texte, déposez un fichier ou posez une question à l’agent…"></textarea>
-  <button class="pri" id="send">Envoyer</button>
- </form>
- <footer class="meta">
-  <span>Contenu généré par une IA : vérifiez-le. Aucune modification n’est appliquée sans votre accord.</span>
-  <details><summary>Données &amp; confidentialité</summary>
-   <p>Le texte est envoyé à votre serveur DocAgent puis à l’agent n8n ; les e-mails, téléphones et IBAN sont remplacés par des jetons avant l’envoi (option ci-dessus) et restitués dans les réponses. La clé d’accès n’est jamais visible dans le navigateur. Le document en cours est conservé uniquement dans votre navigateur (bouton « Nouveau » pour l’effacer). Les exports portent la mention « assisté par IA ».</p>
-  </details>
- </footer>
 </div>
-<div id="drop">Déposez votre document ici</div>
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script src="fx.js"></script>
+<footer class="mu">Contenu généré par une IA : vérifiez-le. Aucune modification n’est appliquée sans votre accord. Le document reste dans votre navigateur ; seul le texte (masqué si l’option est cochée) est envoyé à votre serveur DocAgent puis à l’agent n8n.</footer>
+<div id="drop">Déposez votre document ici</div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CFG={API:"",parentOrigin:"",formats:["docx","pdf","md","json"],...(window.DOCAGENT||{})};
+const BASE=String(CFG.API||"").trim().replace(/\/+$/,"")||(/^https?:$/.test(location.protocol)?location.origin:"");
+const EMBED=new URLSearchParams(location.search).get("embed")==="1";if(EMBED)document.documentElement.classList.add("embed");
+const TOOLS=[
+["full","✨","Analyse complète","Corrections, cohérence, synthèse","traitement_complet","Analyse le document dans son intégralité."],
+["spell","✍️","Orthographe","Fautes, accords, ponctuation","traitement_complet","Corrige uniquement l’orthographe, la grammaire, les accords et la ponctuation (type correction). Aucune reformulation."],
+["reform","🔁","Reformuler","Passages lourds ou ambigus","traitement_complet","Reformule les passages lourds ou ambigus (type reformulation)."],
+["simple","🧩","Simplifier","Phrases plus courtes et claires","traitement_complet","Simplifie le texte sans changer le sens (type simplification)."],
+["harm","🎯","Harmoniser","Termes, dates, nombres","traitement_complet","Uniformise la terminologie, les formats de dates et de nombres (type harmonisation)."],
+["coh","🔍","Cohérence","Contradictions, chiffres, dates","verification","Détecte contradictions, incohérences chiffrées, temporelles et de terminologie."],
+["miss","❓","Infos manquantes","Ce qu’il faut compléter","verification","Liste les informations manquantes (type information_manquante)."],
+["sum","📝","Résumé","Points clés","resume",()=>`Fais un résumé en ${$("#sn").value} points clés, puis une phrase de synthèse.`],
+["str","🗂️","Structurer","Titres et sections","structuration","Réorganise le document en sections avec des titres Markdown, sans rien inventer."]];
+const TABS=[["doc","Document"],["props","Propositions"],["iss","Anomalies"],["syn","Synthèse"],["chat","Échanges"],["exp","Export"]];
+const TYPES={correction:"Correction",reformulation:"Reformulation",simplification:"Simplification",harmonisation:"Harmonisation"};
+const SEV={high:"gravité haute",medium:"gravité moyenne",low:"gravité faible"};
+const S={blocks:[],props:[],issues:[],synth:null,struct:"",chat:[],use:{tok:0,calls:0,thread:""},sid:"",name:"",focus:null,tab:"doc",ft:"all",busy:false,retry:null};let pid=0;const KEY="docagent:v4";
+const save=()=>{try{S.blocks.length?localStorage.setItem(KEY,JSON.stringify({...S,busy:false,retry:null,pid})):localStorage.removeItem(KEY)}catch(_){}};
+const bn=t=>{const e=$("#bn");e.textContent=t||"";e.classList.toggle("on",!!t)};
+let tt;const toast=(t,err)=>{const e=$("#toast");e.textContent=t;e.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className="",4500)};
+function md(t){const i=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");let o=[],l=null;const c=()=>{if(l){o.push("</"+l+">");l=null}};
+ String(t??"").split("\n").forEach(x=>{let m;if(m=x.match(/^\s*[-*•]\s+(.*)/)){if(l!="ul"){c();o.push("<ul>");l="ul"}o.push("<li>"+i(m[1])+"</li>")}else if(m=x.match(/^\s*\d+[.)]\s+(.*)/)){if(l!="ol"){c();o.push("<ol>");l="ol"}o.push("<li>"+i(m[1])+"</li>")}else if(m=x.match(/^#{1,4}\s+(.*)/)){c();o.push("<h3>"+i(m[1])+"</h3>")}else if(!x.trim())c();else{c();o.push("<p>"+i(x)+"</p>")}});c();return o.join("")}
+function diff(a,b){const x=a.split(/(\s+)/),y=b.split(/(\s+)/);if(x.length*y.length>4e6)return"<del>"+esc(a)+"</del> <ins>"+esc(b)+"</ins>";const n=x.length,m=y.length,M=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)M[i][j]=x[i]===y[j]?M[i+1][j+1]+1:Math.max(M[i+1][j],M[i][j+1]);let i=0,j=0,o="";
+ while(i<n&&j<m){if(x[i]===y[j]){o+=esc(x[i++]);j++}else if(M[i+1][j]>=M[i][j+1])o+="<del>"+esc(x[i++])+"</del>";else o+="<ins>"+esc(y[j++])+"</ins>"}
+ while(i<n)o+="<del>"+esc(x[i++])+"</del>";while(j<m)o+="<ins>"+esc(y[j++])+"</ins>";return o}
+const bnum=b=>Number(String(b).replace(/\D/g,"")),sameI=(a,b)=>a.type===b.type&&a.excerpt===b.excerpt&&(a.blocks||[]).join()===(b.blocks||[]).join();
+
+/* ---- API ---- */
+async function http(p,o){const r=await fetch(BASE+p,o);if(!r.ok){let d="";try{d=(await r.json()).detail}catch(_){}throw new Error(typeof d==="string"&&d?d:"Erreur HTTP "+r.status)}return r}
+async function poll(id){const t0=Date.now();while(Date.now()-t0<24e4){await new Promise(r=>setTimeout(r,1500));$("#rt").textContent=Math.round((Date.now()-t0)/1e3)+" s";
+ const j=await(await http("/api/jobs/"+encodeURIComponent(id),{cache:"no-store"})).json();if(j.status==="done")return j.result;if(j.status==="error")throw new Error(j.error||"Erreur de l’agent.")}
+ throw new Error("L’agent met trop de temps à répondre. Essayez avec un document plus court.")}
+const decs=()=>S.props.filter(p=>p.st==="ok"||p.st==="no").map(p=>({agent_id:p.aid,block_id:"p"+(p.k+1),status:p.st==="ok"?"accepted":"rejected"}));
+function setBusy(l){S.busy=!!l;$("#run").classList.toggle("on",!!l);$("#rl").textContent=l?l+"…":"";$("#rt").textContent="";document.querySelectorAll(".tool,#load,#new").forEach(b=>b.disabled=!!l)}
+async function run(label,ep,action,instr,after){
+ if(S.busy)return;if(!S.blocks.length)return toast("Chargez d’abord un document.",1);
+ const sfx=[$("#tone").value&&`Ton souhaité : ${$("#tone").value}.`,$("#lvl").value,$("#extra").value.trim(),S.focus!=null&&`Concentre-toi sur le paragraphe p${S.focus+1}.`].filter(Boolean).join(" ");
+ setBusy(label);bn("");
+ try{const body={sessionId:S.sid,action,instructions:(instr+" "+sfx).trim(),mask_pii:$("#pii").checked,document:S.blocks.map((b,i)=>`[p${i+1}] ${b}`).join("\n\n"),decisions:decs()};
+  let d=await(await http(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();if(d.jobId)d=await poll(d.jobId);
+  absorb(d,action,label);if(after)after()}
+ catch(e){S.retry=()=>run(label,ep,action,instr,after);bn("« "+label+" » a échoué : "+e.message+" — cliquez ici pour réessayer.");toast(e.message,1)}
+ setBusy(false);render()}
+$("#bn").onclick=()=>{if(S.retry&&!S.busy){const r=S.retry;S.retry=null;r()}};
+function absorb(d,action,label){
+ if(d.degraded)toast("Réponse sans données structurées (mode dégradé) : aucune modification proposée.",1);
+ if(action==="traitement_complet"||action==="verification")S.issues=[];
+ let ni=0,np=0;(d.anomalies||[]).forEach(a=>{if(!S.issues.some(x=>sameI(x,a))){S.issues.push({...a,ig:false});ni++}});
+ (d.propositions||[]).forEach(p=>{const k=bnum(p.block_id)-1,a=(p.after||"").trim();if(!(k>=0&&k<S.blocks.length)||!a||a===S.blocks[k]||S.props.some(x=>x.k===k&&x.after===a&&x.st!=="stale"))return;
+  S.props.push({id:++pid,aid:String(p.agent_id||p.id||"M"+pid),k,before:S.blocks[k],after:a,type:p.type||"correction",reason:p.reason||"",flag:!!p.flag,conf:Number(p.confidence),links:p.anomaly_ids||[],st:"new"});np++});
+ if(d.summary)S.synth={t:String(d.summary).split("\n- ")[0],pts:d.points_cles||[]};
+ if(action==="structuration"&&d.reply)S.struct=d.reply;
+ const u=(d.metadata||{}).usage||{};S.use.tok+=Number(u.totalTokens)||0;S.use.calls++;S.use.thread=(d.metadata||{}).threadId||S.use.thread;
+ S.chat.push({r:"ag",t:`**${label}**${np||ni?` — ${np} proposition(s), ${ni} anomalie(s).`:""}\n\n${d.reply||"Terminé."}`});
+ S.tab=np?"props":ni?"iss":d.summary&&["resume","structuration"].includes(action)?"syn":"chat";
+ if(action==="structuration"&&S.struct)S.tab="syn";S.props.forEach(p=>{if(p.st==="new")p.st="pending"});
+ toast(np||ni?`${np} proposition(s) et ${ni} anomalie(s) à examiner.`:"Terminé.")}
+
+/* ---- document ---- */
+function load(text,name){text=text.trim();if(!text)return toast("Le texte est vide.",1);
+ if(S.props.some(p=>p.st==="ok")&&!confirm("Remplacer le document actuel ? Les modifications acceptées seront perdues si vous ne les exportez pas."))return;
+ let b=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(b.length===1)b=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+ Object.assign(S,{blocks:b,props:[],issues:[],synth:null,struct:"",chat:[],use:{tok:0,calls:0,thread:""},sid:"doc_"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)),name:name||"",focus:null,tab:"doc"});pid=0;
+ const w=text.split(/\s+/).filter(Boolean).length;toast(`Document chargé : ${b.length} paragraphe(s), ${w} mots.${w>6000?" Document long : l’analyse peut durer plusieurs minutes.":""}`);render()}
+async function readFile(f){if(f.size>10485760)return toast("Fichier trop volumineux (10 Mo maximum).",1);setBusy("Lecture du fichier");
+ try{const fd=new FormData();fd.append("file",f);const t=(await(await http("/api/extract",{method:"POST",body:fd})).json()).text;$("#src").value=t;setBusy(false);load(t,f.name)}catch(e){setBusy(false);toast("Import impossible : "+e.message,1)}}
+const DEMO=`Compte rendu de la réunion du 12 novembre\n\nL’équipe projet c’est réunie pour faire le point sur l’avancement du site web. Le budjet alloué est de 10 000 € et la livraison est prévue pour le 15 janvier.\n\nMarie à présenté les maquettes. Tout le monde les trouve très bien mais certains éléments reste à corriger avant la validation final.\n\nConcernant le financement, le budget total de 12 500 € a été confirmé par la direction. Les dépenses déjà engagées s’élèvent à 4 000 €.\n\nLa phase de tests aura lieu en décembre, après la livraison du 15 janvier. Contact : marie.durand@exemple.fr ou 06 12 34 56 78.\n\nIl a été décidé de recruter un prestataire pour l’hébergement.`;
+
+/* ---- décisions ---- */
+function decide(id,ok){const p=S.props.find(x=>x.id===id);if(!p||p.st!=="pending")return;
+ if(ok){S.blocks[p.k]=p.after;p.st="ok";S.props.forEach(o=>{if(o!==p&&o.k===p.k&&o.st==="pending")o.st="stale"});flash(p.k)}else p.st="no";render()}
+function undo(id){const p=S.props.find(x=>x.id===id);if(!p||p.st!=="ok"||S.blocks[p.k]!==p.after)return;S.blocks[p.k]=p.before;p.st="pending";S.props.forEach(o=>{if(o.k===p.k&&o.st==="stale"&&o.before===S.blocks[p.k])o.st="pending"});render()}
+function acceptSafe(){const seen=new Set();let n=0;S.props.filter(p=>p.st==="pending"&&!p.flag&&!(p.conf<.8)).forEach(p=>{if(!seen.has(p.k)){seen.add(p.k);decide(p.id,true);n++}});toast(n?`${n} modification(s) sûre(s) appliquée(s). Les autres restent à valider.`:"Aucune modification sûre à appliquer automatiquement.")}
+function flash(k){S.fl=k;setTimeout(()=>{S.fl=null;rDoc()},1500)}
+
+/* ---- rendu ---- */
+const pend=()=>S.props.filter(p=>p.st==="pending");
+function rTabs(){const c={props:pend().length,iss:S.issues.filter(i=>!i.ig).length};$("#tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}<span class="n"${c[k]?"":" data-z"}>${c[k]||""}</span></button>`).join("");TABS.forEach(([k])=>$("#p-"+k).hidden=S.tab!==k)}
+function rDoc(){const w=new Set(S.issues.filter(i=>!i.ig).flatMap(i=>(i.blocks||[]).map(b=>bnum(b)-1))),pc={};pend().forEach(p=>pc[p.k]=(pc[p.k]||0)+1);
+ $("#p-doc").innerHTML=S.blocks.length?`<p class="mu">Cliquez sur un paragraphe pour y cibler le prochain outil. Surligné : une anomalie le concerne.</p>`+S.blocks.map((b,i)=>`<p class="dp${w.has(i)?" w":""}${S.focus===i?" f":""}${S.fl===i?" fl":""}" data-k="${i}" tabindex="0">${esc(b)} <small>§${i+1}${pc[i]?` · ${pc[i]} proposition(s)`:""}</small></p>`).join(""):`<p class="mu">Le document apparaîtra ici et évoluera à chaque modification acceptée. Commencez par coller un texte ou cliquer sur « Exemple ».</p>`}
+function propCard(p){const lab={ok:"accepté",no:"refusé",stale:"obsolète"}[p.st],cf=Number.isFinite(p.conf)?` · confiance ${Math.round(p.conf*100)} %`:"";
+ const head=`<div class="mu"><span class="pill">${esc(TYPES[p.type]||p.type)}</span>${p.flag?'<span class="pill h">liée à une anomalie : à valider vous-même</span>':""}§${p.k+1}${cf}${lab?" · "+lab:""}</div>`;
+ if(p.ed)return`<div class="it">${head}<textarea class="ed" rows="4" id="ed${p.id}" aria-label="Modifier la proposition">${esc(p.after)}</textarea><div class="row"><button class="pri" data-a="sv" data-i="${p.id}">Enregistrer</button><button data-a="cx" data-i="${p.id}">Annuler</button></div></div>`;
+ const act=p.st==="pending"?`<div class="row"><button class="pri" data-a="ok" data-i="${p.id}">Accepter</button><button data-a="no" data-i="${p.id}">Refuser</button><button data-a="ed" data-i="${p.id}">Modifier</button></div>`:p.st==="ok"&&S.blocks[p.k]===p.after?`<div class="row"><button data-a="un" data-i="${p.id}">Annuler cette modification</button></div>`:"";
+ return`<div class="it${p.st==="pending"?"":" dn"}">${head}<div class="dif">${diff(p.before,p.after)}</div><div class="mu">${esc(p.reason)}</div>${act}</div>`}
+function rProps(){const ty=[...new Set(S.props.map(p=>p.type))],list=S.props.filter(p=>S.ft==="all"||p.type===S.ft),np=pend().length;
+ $("#p-props").innerHTML=S.props.length?`<div class="row" style="margin:0 0 10px"><button class="pri" data-a="safe"${np?"":" disabled"}>Accepter les modifications sûres</button><button data-a="rall"${np?"":" disabled"}>Tout refuser</button><span class="mu">« Sûres » : confiance ≥ 80 %, sans anomalie liée, une par paragraphe.</span></div><div class="chips">${["all",...ty].map(t=>`<button data-ft="${esc(t)}" aria-pressed="${S.ft===t}">${t==="all"?"Toutes":esc(TYPES[t]||t)}</button>`).join("")}</div>`+list.map(propCard).join(""):`<p class="mu">Aucune proposition pour l’instant. Lancez « Analyse complète », « Orthographe », « Reformuler », « Simplifier » ou « Harmoniser ».</p>`}
+function rIss(){$("#p-iss").innerHTML=S.issues.length?S.issues.map((a,i)=>`<div class="it${a.ig?" dn":""}"><div class="mu"><span class="pill ${a.severity==="high"?"h":""}">${esc(String(a.type).replace(/_/g," "))}</span>${esc(SEV[a.severity]||"")}${a.ig?" · ignorée":""}</div><p style="margin:6px 0">« ${esc(a.excerpt)} »</p><div class="mu">${esc(a.suggestion)}</div><div class="row">${(a.blocks||[]).map(b=>`<button data-a="go" data-k="${bnum(b)-1}">Voir §${bnum(b)}</button>`).join("")}<button class="pri" data-a="fix" data-i="${i}">Demander une correction</button><button data-a="ig" data-i="${i}">${a.ig?"Rétablir":"Ignorer"}</button></div></div>`).join(""):`<p class="mu">Aucune anomalie. Lancez « Cohérence », « Infos manquantes » ou « Analyse complète » pour vérifier le document.</p>`}
+function rSyn(){const s=S.synth;$("#p-syn").innerHTML=(s?`<div class="it"><h3 style="margin:0 0 6px">Synthèse</h3><p>${esc(s.t)}</p>${s.pts.length?`<ul>${s.pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`:"")+(S.struct?`<div class="it"><h3 style="margin:0 0 6px">Version structurée</h3>${md(S.struct)}<div class="row"><button data-a="cp">Copier le texte</button></div></div>`:"")||`<p class="mu">Lancez « Résumé » ou « Structurer » pour obtenir une synthèse et une version organisée.</p>`}
+function rChat(){const q=["Quelles informations manquent ?","Quel est le ton du document ?","Y a-t-il des chiffres à vérifier ?","Propose un titre pour ce document"];
+ $("#p-chat").innerHTML=`<div class="chat" id="cl">${S.chat.map(m=>`<div class="m ${m.r==="me"?"me":""}">${m.r==="me"?esc(m.t):md(m.t)}</div>`).join("")||'<p class="mu">Posez une question libre sur le document : l’agent répond avec le contexte de la session.</p>'}</div><div class="chips">${q.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div><div class="row"><input type="text" id="cq" style="flex:1" placeholder="Votre question…" aria-label="Question"><button class="pri" data-a="ask">Envoyer</button></div>`;const c=$("#cl");if(c)c.scrollTop=c.scrollHeight}
+function rExp(){const w=S.blocks.join(" ").split(/\s+/).filter(Boolean).length,ok=S.props.filter(p=>p.st==="ok").length;
+ $("#p-exp").innerHTML=`<div class="stats"><div><b>${S.blocks.length}</b>paragraphes</div><div><b>${w}</b>mots</div><div><b>${S.issues.filter(i=>!i.ig).length}</b>anomalies</div><div><b>${ok}</b>acceptées</div><div><b>${pend().length}</b>en attente</div><div><b>${S.use.tok||"–"}</b>jetons (${S.use.calls} appel(s))</div></div>
+ <div class="it"><h3 style="margin:0 0 6px">Récupérer le document</h3><div class="row">${CFG.formats.map(f=>`<button class="pri" data-f="${esc(f)}"${S.blocks.length?"":" disabled"}>.${esc(f)}</button>`).join("")}<button data-a="cp2"${S.blocks.length?"":" disabled"}>Copier le texte</button>${EMBED?'<button class="pri" data-a="emb">Renvoyer à l’application</button>':""}</div><p class="mu">Les exports contiennent la mention « assisté par IA », la synthèse et le journal des modifications validées.</p></div>
+ <p class="mu">Session : ${esc(S.sid||"–")}${S.use.thread?" · fil agent : "+esc(S.use.thread):""}</p>`}
+function rLeft(){$("#info").textContent=S.blocks.length?`Chargé : « ${S.name||"texte collé"} » — ${S.blocks.length} paragraphe(s). Vous pouvez lancer un outil.`:"Aucun document chargé.";
+ $("#focus").innerHTML=S.focus!=null?`<span class="pill g">Ciblé : §${S.focus+1}</span><button data-a="uf">Cibler tout le document</button>`:""}
+function render(){rLeft();rTabs();rDoc();rProps();rIss();rSyn();rChat();rExp();save()}
+
+/* ---- événements ---- */
+$("#tools").innerHTML=TOOLS.map((t,i)=>`<button class="tool" data-t="${i}"><b>${t[1]} ${t[2]}</b><span>${t[3]}</span></button>`).join("");
+document.addEventListener("click",e=>{const b=e.target.closest("button,.dp");if(!b)return;const d=b.dataset,a=d.a,id=Number(d.i),p=S.props.find(x=>x.id===id);
+ if(d.tab){S.tab=d.tab;rTabs()}else if(d.t!=null){const t=TOOLS[d.t];run(t[2],"/api/analyze",t[4],typeof t[5]==="function"?t[5]():t[5])}
+ else if(d.ft){S.ft=d.ft;rProps()}else if(d.q){$("#cq").value=d.q;$("#cq").focus()}
+ else if(d.f)doExport(d.f);else if(b.classList.contains("dp")){const k=Number(d.k);S.focus=S.focus===k?null:k;rDoc();rLeft()}
+ else if(a==="ok"||a==="no")decide(id,a==="ok");else if(a==="un")undo(id);
+ else if(a==="ed"&&p){p.ed=true;rProps()}else if(a==="cx"&&p){p.ed=false;rProps()}
+ else if(a==="sv"&&p){const v=($("#ed"+id).value||"").trim();if(v&&v!==p.before)p.after=v;p.ed=false;render()}
+ else if(a==="safe")acceptSafe();else if(a==="rall"){pend().forEach(x=>x.st="no");render()}
+ else if(a==="go"){S.tab="doc";S.focus=Number(d.k);render();document.querySelector(`.dp[data-k="${d.k}"]`)?.scrollIntoView({block:"center"})}
+ else if(a==="fix"){const x=S.issues[id];S.tab="props";run("Correction ciblée","/api/chat","traitement_complet",`Corrige ce problème : ${x.suggestion} (extrait : ${x.excerpt}). Propose une modification (propositions) sur les paragraphes concernés.`)}
+ else if(a==="ig"){S.issues[id].ig=!S.issues[id].ig;render()}
+ else if(a==="ask")ask();else if(a==="uf"){S.focus=null;render()}
+ else if(a==="cp"||a==="cp2"){navigator.clipboard.writeText(a==="cp"?S.struct:S.blocks.join("\n\n")).then(()=>toast("Copié."),()=>toast("Copie impossible.",1))}
+ else if(a==="emb"){const o=postParent();toast(o?"Document renvoyé à l’application hôte.":"Aucune application hôte détectée.",!o)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="cq"){e.preventDefault();ask()}if(e.key==="Enter"&&e.target.classList?.contains("dp"))e.target.click();if(e.key==="Enter"&&e.ctrlKey&&e.target.id==="src")load(e.target.value)});
+function ask(){const q=$("#cq").value.trim();if(!q||S.busy)return;if(!S.blocks.length)return toast("Chargez d’abord un document.",1);S.chat.push({r:"me",t:q});render();
+ const a=/résum|synth/i.test(q)?"resume":/structur|plan/i.test(q)?"structuration":/v[eé]rif|incoh|manqu|contradic/i.test(q)?"verification":/corrig|reformul|simplifi|orthograph/i.test(q)?"traitement_complet":"chat";run("Question","/api/chat",a,q)}
+function postParent(){let t=CFG.parentOrigin||"";if(!t&&document.referrer){try{t=new URL(document.referrer).origin}catch(_){}}if(!t||parent===window)return false;parent.postMessage({source:"docagent",type:"document",blocks:S.blocks,summary:S.synth,sessionId:S.sid},t);return true}
+async function doExport(f){try{const r=await http("/api/export",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({format:f,blocks:S.blocks,synthese:S.synth&&{resume:S.synth.t,points_cles:S.synth.pts},anomalies:S.issues,modifications:S.props.map(p=>({paragraphe:p.k+1,type:p.type,avant:p.before,apres:p.after,statut:p.st==="ok"?"accepted":p.st}))})});
+ const u=URL.createObjectURL(await r.blob()),a=document.createElement("a");a.href=u;a.download="document-final."+f;a.click();setTimeout(()=>URL.revokeObjectURL(u),2e3);toast("Export ."+f+" lancé.")}catch(e){toast("Export impossible : "+e.message,1)}}
+$("#load").onclick=()=>load($("#src").value);$("#demo").onclick=()=>{$("#src").value=DEMO;load(DEMO,"Exemple")};
+$("#pick").onclick=()=>$("#file").click();$("#file").onchange=e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value=""};
+$("#new").onclick=()=>{if(S.busy)return;if(S.blocks.length&&!confirm("Effacer le document et tous les résultats ?"))return;Object.assign(S,{blocks:[],props:[],issues:[],synth:null,struct:"",chat:[],sid:"",name:"",focus:null,tab:"doc"});$("#src").value="";render()};
+$("#th").onclick=()=>{const r=document.documentElement,d=(r.dataset.t||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark";r.dataset.t=d?"light":"dark";try{localStorage.setItem("docagent:t",r.dataset.t)}catch(_){}};
+try{const t=localStorage.getItem("docagent:t");if(t)document.documentElement.dataset.t=t}catch(_){}
+addEventListener("dragover",e=>{e.preventDefault();$("#drop").classList.add("on")});addEventListener("dragleave",e=>{if(!e.relatedTarget)$("#drop").classList.remove("on")});
+addEventListener("drop",e=>{e.preventDefault();$("#drop").classList.remove("on");const f=e.dataTransfer.files[0];if(f)readFile(f)});
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.blocks&&d.blocks.length&&d.sid){Object.assign(S,d);pid=d.pid||S.props.length;S.props.forEach(p=>p.ed=false);toast("Session reprise : « "+(S.name||"document")+" ». Données stockées uniquement dans ce navigateur.")}}catch(_){}
+if(!BASE)bn("Ouvrez ce site via une adresse http(s) servie par DocAgent, ou renseignez window.DOCAGENT.API (origine HTTPS du backend). L’ouverture directe du fichier (file://) ne peut pas contacter l’API.");
+else fetch(BASE+"/api/health",{cache:"no-store"}).then(r=>r.json()).then(s=>{const e=$("#st");e.className="st "+(s.configured===false?"ko":"ok");e.lastChild.textContent=s.mode==="demo"?"mode démonstration":s.configured===false?"backend à configurer":"agent n8n connecté"}).catch(()=>{const e=$("#st");e.className="st ko";e.lastChild.textContent="backend injoignable";bn("Backend DocAgent injoignable : "+BASE+"/api/health. Vérifiez qu’il est démarré et, si le site est hébergé ailleurs, que CORS_ORIGINS contient l’origine exacte de ce site.")});
+render();
+</script>
 </body>
 </html>
