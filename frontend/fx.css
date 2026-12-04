@@ -1,0 +1,15 @@
+/* Effets interactifs : fond réseau réactif, halo, cartes éclairées, boutons magnétiques */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1}
+.card{position:relative;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);transition:border-color .25s,box-shadow .25s;animation:up .6s both}
+.card:nth-of-type(2){animation-delay:.08s}
+.card:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:0 10px 32px -14px color-mix(in srgb,var(--acc) 50%,transparent)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:opacity .3s;background:radial-gradient(280px circle at var(--mx,-999px) var(--my,-999px),color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%)}
+.card:hover::before{opacity:1}
+.card>*:not(.sr){position:relative;z-index:1}
+h1{display:inline-block;color:var(--ink);background:radial-gradient(170px circle at var(--hx,-300px) var(--hy,0),var(--acc),var(--ink) 65%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pipe li{transition:transform .2s,border-color .2s}.pipe li:hover{transform:translateY(-2px)}
+button,.btn{transition:transform .15s ease-out,border-color .2s,background .2s}
+.item{transition:transform .2s,border-color .2s}.item:hover{transform:translateX(3px);border-color:var(--acc)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
